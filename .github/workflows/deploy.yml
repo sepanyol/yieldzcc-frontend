@@ -1,0 +1,58 @@
+name: Deploy DApp
+
+on:
+  workflow_dispatch: 
+  # push:
+  #   branches:
+  #     - main
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v2
+        with:
+          node-version: "20"
+
+      - name: Cache dependencies
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: yarn-${{ runner.os }}-${{ hashFiles('yarn.lock') }}
+          restore-keys: |
+            yarn-${{ runner.os }}-
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+
+      - name: Build
+        run: yarn build
+        env:
+          VITE_WALLETCONNECT_PROJECT_ID: ${{ vars.VITE_WALLETCONNECT_PROJECT_ID }}
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
+          VITE_REFERRAL_ADDRESS: ${{ vars.VITE_REFERRAL_ADDRESS }}
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v2
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Deploy Cloud Formation & Website
+        run: |
+          aws cloudformation deploy --template-file "${TEMPLATE_FILE}" --stack-name "${STACK_NAME}" --parameter-overrides RootDomainName="${ROOT_DOMAIN_NAME}"
+          aws s3 sync ./dist/ s3://${ROOT_DOMAIN_NAME}/ --delete
+        env:
+          STACK_NAME: ${{ vars.STACK_NAME }}
+          TEMPLATE_FILE: ${{github.workspace}}/.deploy/s3-static-site.cf.yml
+          ROOT_DOMAIN_NAME:  ${{ vars.ROOT_DOMAIN }}

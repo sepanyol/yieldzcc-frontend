@@ -1,0 +1,38 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #eaeaf1;
+  --foreground: #34343c;
+
+  --font-ubuntu: "Ubuntu";
+  --font-ubuntu-mono: "Ubuntu Mono";
+}
+
+[data-theme="dark"] {
+  --background: #34343c;
+  --foreground: #eaeaf1;
+}
+
+body {
+  @apply bg-gradient-to-br from-black/10 to-[var(--background)];
+  color: var(--foreground);
+  font-family: var(--font-ubuntu);
+}
+
+/* cropper style */
+.cropper-preview {
+  @apply border border-green-500;
+}
+.cropper-handler {
+  @apply !bg-green-500;
+}
+
+.yieldzcc-input-wrapper {
+  @apply rounded-lg border border-gray-400 bg-gray-300 focus-within:border-gray-400 focus-within:outline focus-within:outline-1 focus:outline focus:outline-1 focus:ring-0 focus:ring-offset-0 dark:border-yieldz-dark-300 dark:bg-yieldz-dark-400 dark:text-yieldz-light-500/80 dark:focus-within:border-yieldz-dark-300 dark:focus-within:outline-yieldz-dark-300;
+}
+
+.yieldzcc-input {
+  @apply rounded-lg bg-transparent outline-none [appearance:textfield] placeholder:text-gray-500 focus:ring-0 focus:ring-offset-0 disabled:cursor-not-allowed disabled:opacity-50 dark:placeholder:text-yieldz-light-500/40 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none;
+}
